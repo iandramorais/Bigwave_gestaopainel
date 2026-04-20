@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIGWave — Painel Iandra</title>
+<style>
+:root{
+  --teal:#1D9E75;--teal-l:#E1F5EE;--teal-d:#085041;
+  --coral:#D85A30;--coral-l:#FAECE7;--coral-d:#712B13;
+  --purple:#534AB7;--purple-l:#EEEDFE;--purple-d:#3C3489;
+  --amber:#BA7517;--amber-l:#FAEEDA;--amber-d:#633806;
+  --pink:#D4537E;--pink-l:#FBEAF0;--pink-d:#72243E;
+  --green:#3B6D11;--green-l:#EAF3DE;
+  --red:#A32D2D;--red-l:#FCEBEB;
+  --gray:#2C2C2A;--gray-l:#F1EFE8;--gray-m:#888780;
+  --white:#fff;--bg:#f0efe9;--border:#dddcd5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+     background:var(--bg);color:var(--gray);padding-bottom:40px}
+.nav{background:var(--gray);display:flex;overflow-x:auto;position:sticky;top:0;z-index:100;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{background:none;border:none;color:#aaa;padding:13px 13px;font-size:12px;
+            white-space:nowrap;cursor:pointer;font-weight:500;border-bottom:2px solid transparent}
+.nav button.active{color:var(--white);border-bottom-color:var(--teal)}
+.section{display:none;padding:12px}
+.section.active{display:block}
+.card{background:var(--white);border-radius:12px;border:1px solid var(--border);padding:14px;margin-bottom:12px}
+.sec-title{font-size:10px;font-weight:700;color:var(--gray-m);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 8px}
+.banner{border-radius:12px;padding:13px 15px;margin-bottom:12px}
+.bar-wrap{margin-bottom:10px}
+.bar-top{display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px}
+.bar-bg{height:10px;background:var(--gray-l);border-radius:5px;overflow:hidden;border:1px solid var(--border)}
+.bar-fill{height:100%;border-radius:5px;transition:width .5s ease}
+.bar-sub{font-size:10px;color:var(--gray-m);margin-top:3px}
+.task{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.task:last-child{border-bottom:none}
+.task label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;flex:1;min-width:0}
+.task input[type=checkbox]{width:20px;height:20px;margin-top:1px;accent-color:var(--teal);flex-shrink:0}
+.task .txt{flex:1;min-width:0}
+.task .txt .main{font-size:13px;font-weight:500;line-height:1.4}
+.task .txt .sub{font-size:11px;color:#888;margin-top:2px}
+.task input:checked~.txt .main{text-decoration:line-through;color:#bbb}
+.task input:checked~.txt .sub{color:#ccc}
+.tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;flex-shrink:0;margin-top:3px}
+.tg-red{background:var(--red-l);color:var(--red)}
+.tg-teal{background:var(--teal-l);color:var(--teal-d)}
+.tg-amber{background:var(--amber-l);color:var(--amber-d)}
+.tg-purple{background:var(--purple-l);color:var(--purple-d)}
+.tg-coral{background:var(--coral-l);color:var(--coral-d)}
+.tg-green{background:var(--green-l);color:var(--green)}
+.tg-pink{background:var(--pink-l);color:var(--pink-d)}
+
+/* AGENDA GRELHA */
+.ag-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:12px}
+.ag-table{border-collapse:collapse;font-size:11px;background:var(--white);
+          border-radius:12px;overflow:hidden;border:1px solid var(--border);min-width:540px;width:100%}
+.ag-table th{padding:9px 6px;text-align:center;font-size:11px;font-weight:700;
+             color:var(--white);border-right:1px solid rgba(255,255,255,.2)}
+.ag-table th.hora-th{width:52px;background:var(--gray);font-size:10px}
+.ag-table td{padding:7px 6px;border-right:1px solid var(--border);
+             border-bottom:1px solid var(--border);vertical-align:top;line-height:1.35}
+.ag-table td.hora-td{font-size:10px;color:var(--gray-m);font-weight:500;text-align:right;
+                      padding-right:7px;background:var(--gray-l);white-space:nowrap}
+.ag-table tr:last-child td{border-bottom:none}
+.ag-t{font-weight:600;display:block;font-size:11px}
+.ag-s{font-size:10px;color:#777;display:block;margin-top:1px}
+.sl-vida{background:#EFF9F5}
+.sl-com{background:#FEF5F1}
+.sl-tec{background:#F5F3FE}
+.sl-ig{background:#FDF4F7}
+.sl-adv{background:#F4F3FE}
+.sl-admin{background:#FFFBF2}
+.sl-alm{background:var(--gray-l)}
+.sl-gael{background:#EAF3DE}
+.sl-bday{background:#FDF0F5}
+
+/* PIPELINE */
+.lead-item{padding:10px 13px;border-radius:10px;margin-bottom:6px;border-left:4px solid transparent}
+.lead-item .ln{font-size:13px;font-weight:600}
+.lead-item .ls{font-size:11px;margin-top:3px;color:#666}
+.lead-item .la{font-size:11px;margin-top:5px;font-weight:600}
+.lead-q{background:#E1F5EE;border-color:var(--teal)}
+.lead-m{background:#FAEEDA;border-color:var(--amber)}
+.lead-f{background:#F1EFE8;border-color:#bbb}
+.lead-n{background:#FAECE7;border-color:var(--coral)}
+.funil-step{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;margin-bottom:5px}
+.funil-num{font-size:24px;font-weight:700;min-width:42px;text-align:center}
+.funil-info .ft{font-size:12px;font-weight:600}
+.funil-info .fs{font-size:11px;opacity:.75;margin-top:1px}
+.funil-arr{text-align:center;color:#ccc;font-size:16px}
+
+/* HÁBITOS */
+.hab-table{width:100%;border-collapse:collapse;font-size:11px}
+.hab-table th{background:var(--gray);color:var(--white);padding:7px 3px;font-size:10px;text-align:center}
+.hab-table th:first-child{text-align:left;padding-left:10px;width:44%}
+.hab-table td{padding:7px 3px;border-bottom:1px solid var(--border);text-align:center}
+.hab-table td:first-child{text-align:left;padding-left:10px;font-weight:500}
+.hab-table tr:nth-child(even){background:var(--gray-l)}
+.hab-table input[type=checkbox]{width:18px;height:18px;accent-color:var(--pink);cursor:pointer}
+
+/* INPUTS */
+input[type=number],input[type=text],textarea{
+  width:100%;padding:9px 10px;border:1px solid var(--border);
+  border-radius:8px;font-size:13px;font-family:inherit;background:var(--white);color:var(--gray)}
+input:focus,textarea:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+.btn{border:none;padding:11px;border-radius:9px;font-size:13px;font-weight:600;
+     cursor:pointer;width:100%;font-family:inherit;margin-top:4px}
+.btn-teal{background:var(--teal);color:var(--white)}
+.btn-coral{background:var(--coral);color:var(--white)}
+.btn-pink{background:var(--pink);color:var(--white)}
+.chart-wrap{height:200px;margin:8px 0}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <button class="active" onclick="go('dash',this)">Dashboard</button>
+  <button onclick="go('agenda',this)">Agenda</button>
+  <button onclick="go('graficos',this)">Gráficos</button>
+  <button onclick="go('pipeline',this)">Pipeline</button>
+  <button onclick="go('vida',this)">Vida</button>
+  <button onclick="go('adv',this)">ADV</button>
+</nav>
+
+<!-- DASHBOARD -->
+<div id="dash" class="section active">
+  <div class="banner" style="background:var(--teal);color:#fff">
+    <div style="font-size:16px;font-weight:700">BIGWave 🌊 Iandra Morais</div>
+    <div style="font-size:12px;opacity:.85;margin-top:3px">Nazaré · Abril 2026 · Meta: 5 contratos até 30/Abr</div>
+  </div>
+  <div class="sec-title">Actualizar progresso</div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px">
+      <div><div style="font-size:11px;font-weight:600;margin-bottom:5px">MRR (€)</div>
+        <input type="number" id="in-mrr" placeholder="0" min="0" style="text-align:center">
+        <div style="font-size:10px;color:var(--gray-m);text-align:center;margin-top:3px">Meta: 267€</div></div>
+      <div><div style="font-size:11px;font-weight:600;margin-bottom:5px">Contratos</div>
+        <input type="number" id="in-c" placeholder="0" min="0" max="10" style="text-align:center">
+        <div style="font-size:10px;color:var(--gray-m);text-align:center;margin-top:3px">Meta: 5</div></div>
+      <div><div style="font-size:11px;font-weight:600;margin-bottom:5px">Abordagens</div>
+        <input type="number" id="in-a" placeholder="0" min="0" max="100" style="text-align:center">
+        <div style="font-size:10px;color:var(--gray-m);text-align:center;margin-top:3px">Meta: 50</div></div>
+    </div>
+    <button class="btn btn-teal" onclick="actualizar()">Actualizar painel ↗</button>
+  </div>
+  <div class="sec-title">Progresso das metas</div>
+  <div class="card" style="padding:14px 14px 10px">
+    <div class="bar-wrap">
+      <div class="bar-top"><span style="font-weight:600">MRR mensal</span><span id="lbl-mrr" style="font-weight:700;color:var(--red)">0€ / 267€</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="bar-mrr" style="width:0%;background:var(--teal)"></div></div>
+      <div class="bar-sub">1 cliente a 89€ = primeiro MRR real · LTV por cliente: 3.400€</div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-top"><span style="font-weight:600">Contratos fechados</span><span id="lbl-c" style="font-weight:700;color:var(--coral)">0 / 5</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="bar-c" style="width:0%;background:var(--coral)"></div></div>
+      <div class="bar-sub">Meta: 5 até 30 de Abril</div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-top"><span style="font-weight:600">Abordagens feitas</span><span id="lbl-a" style="font-weight:700;color:var(--purple)">0 / 50</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="bar-a" style="width:0%;background:var(--purple)"></div></div>
+      <div class="bar-sub">5/dia · 10 dias úteis · regra 10→2</div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-top"><span style="font-weight:600">Hábitos cumpridos</span><span id="lbl-h" style="font-weight:700;color:var(--pink)">0 / 40</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="bar-h" style="width:0%;background:var(--pink)"></div></div>
+      <div class="bar-sub">Corpo + vida pessoal = combustível para tudo o resto</div>
+    </div>
+  </div>
+  <div class="sec-title">As 3 tarefas de hoje</div>
+  <div class="card">
+    <div class="task"><label><input type="checkbox" onchange="s();calcHab()">
+      <div class="txt"><div class="main">Enviar proposta El Toro</div><div class="sub">Follow-up pós-reunião · 599€ setup + 89€/mês</div></div>
+    </label><span class="tag tg-red">Urgente</span></div>
+    <div class="task"><label><input type="checkbox" onchange="s();calcHab()">
+      <div class="txt"><div class="main">Activar grupo WhatsApp empreendedoras</div><div class="sub">Mensagem pronta · Stripe activo · zero custo de aquisição</div></div>
+    </label><span class="tag tg-coral">Hoje</span></div>
+    <div class="task"><label><input type="checkbox" onchange="s();calcHab()">
+      <div class="txt"><div class="main">Reactivar 6 leads mornos</div><div class="sub">"Olá, passando para saber se recebeu a minha mensagem..."</div></div>
+    </label><span class="tag tg-amber">Hoje</span></div>
+  </div>
+</div>
+
+<!-- AGENDA -->
+<div id="agenda" class="section">
+  <div class="banner" style="background:var(--purple);color:#fff">
+    <div style="font-size:15px;font-weight:700">Agenda 21–25 Abril</div>
+    <div style="font-size:11px;opacity:.85;margin-top:2px">3 tarefas/dia · encerrar 17h · Gael é o alarme</div>
+  </div>
+  <div class="ag-wrap">
+  <table class="ag-table">
+    <thead><tr>
+      <th class="hora-th">Hora</th>
+      <th style="background:var(--coral-d)">Seg 21</th>
+      <th style="background:var(--amber-d)">Ter 22</th>
+      <th style="background:var(--purple-d)">Qua 23</th>
+      <th style="background:var(--pink-d)">Qui 24 🎂</th>
+      <th style="background:var(--teal-d)">Sex 25</th>
+    </tr></thead>
+    <tbody>
+    <tr>
+      <td class="hora-td">6h30</td>
+      <td class="sl-vida"><span class="ag-t">Alongamento</span><span class="ag-s">Antes de qualquer ecrã</span></td>
+      <td class="sl-vida"><span class="ag-t">Alongamento</span><span class="ag-s">Antes de qualquer ecrã</span></td>
+      <td class="sl-vida"><span class="ag-t">Alonga + Bike</span><span class="ag-s">20 min antes do dia</span></td>
+      <td class="sl-bday"><span class="ag-t">🎂 Acordar livre</span><span class="ag-s">Sem alarme de trabalho</span></td>
+      <td class="sl-vida"><span class="ag-t">Alonga + Bike</span><span class="ag-s">20 min antes do dia</span></td>
+    </tr>
+    <tr>
+      <td class="hora-td">9h–9h30</td>
+      <td class="sl-admin"><span class="ag-t">Arranque</span><span class="ag-s">Luzeni resultado · 3 tarefas</span></td>
+      <td class="sl-admin"><span class="ag-t">Arranque</span><span class="ag-s">CRM pipeline · 3 tarefas</span></td>
+      <td class="sl-admin"><span class="ag-t">Arranque</span><span class="ag-s">Publicações ADV · 3 tarefas</span></td>
+      <td class="sl-bday"><span class="ag-t">Arranque leve</span><span class="ag-s">Docs Liliana</span></td>
+      <td class="sl-admin"><span class="ag-t">Revisão semanal</span><span class="ag-s">Contar contratos · plano</span></td>
+    </tr>
+    <tr>
+      <td class="hora-td">9h30–11h</td>
+      <td class="sl-com"><span class="ag-t">Captação activa</span><span class="ag-s">10 abordagens Marinha Grande</span></td>
+      <td class="sl-com"><span class="ag-t">Captação activa</span><span class="ag-s">8 abordagens São Martinho</span></td>
+      <td class="sl-com"><span class="ag-t">Captação activa</span><span class="ag-s">8 abordagens Porto de Mós</span></td>
+      <td class="sl-bday"><span class="ag-t">Liliana — assinar</span><span class="ag-s">Compromisso fixo do dia</span></td>
+      <td class="sl-com"><span class="ag-t">Follow-ups semana</span><span class="ag-s">Fechar leads pendentes</span></td>
+    </tr>
+    <tr>
+      <td class="hora-td">11h–12h</td>
+      <td class="sl-tec"><span class="ag-t">Lopo — Fase 3</span><span class="ag-s">Reactivação auto · 2–3h</span></td>
+      <td class="sl-ig"><span class="ag-t">Instagram</span><span class="ag-s">Gravar Reels em bloco</span></td>
+      <td class="sl-tec"><span class="ag-t">Lopo — Fase 4</span><span class="ag-s">BANT + tom</span></td>
+      <td class="sl-bday"><span class="ag-t">🏖 Praia</span><span class="ag-s">Caminhada · sem telemóvel</span></td>
+      <td class="sl-ig"><span class="ag-t">Instagram</span><span class="ag-s">Edição + destaques stories</span></td>
+    </tr>
+    <tr>
+      <td class="hora-td">12h–13h</td>
+      <td class="sl-alm"><span class="ag-t">Almoço</span><span class="ag-s">Sem ecrã</span></td>
+      <td class="sl-alm"><span class="ag-t">Almoço</span><span class="ag-s">Sem ecrã</span></td>
+      <td class="sl-alm"><span class="ag-t">Almoço</span><span class="ag-s">Sem ecrã</span></td>
+      <td class="sl-bday"><span class="ag-t">🎂 Almoço especial</span><span class="ag-s">Celebrar</span></td>
+      <td class="sl-alm"><span class="ag-t">Almoço</span><span class="ag-s">Sem ecrã</span></td>
+    </tr>
+    <tr>
+      <td class="hora-td">13h–14h</td>
+      <td class="sl-adv"><span class="ag-t">ADV — Luzeni</span><span class="ag-s">Próx. passos · 1h alarme</span></td>
+      <td class="sl-adv"><span class="ag-t">ADV — Grupo 1</span><span class="ag-s">1 petição cumprimento</span></td>
+      <td class="sl-adv"><span class="ag-t">ADV — clientes</span><span class="ag-s">Responder 1–2 · 1h alarme</span></td>
+      <td class="sl-bday"><span class="ag-t">Reunião se marcada</span><span class="ag-s">1 máximo · depois livre</span></td>
+      <td class="sl-adv"><span class="ag-t">ADV — substabelec.</span><span class="ag-s">1h c/ alarme</span></td>
+    </tr>
+    <tr>
+      <td class="hora-td">14h–15h30</td>
+      <td class="sl-com"><span class="ag-t">Reuniões / demos</span><span class="ag-s">El Toro follow-up</span></td>
+      <td class="sl-com"><span class="ag-t">⭐ REUNIÃO Taverna 8</span><span class="ag-s">Proposta pronta · relatório</span></td>
+      <td class="sl-com"><span class="ag-t">Proposta</span><span class="ag-s">Pós-auditoria novo rest.</span></td>
+      <td class="sl-bday"><span class="ag-t">🎂 Tarde livre</span><span class="ag-s">Jantar · Gael · celebrar</span></td>
+      <td class="sl-admin"><span class="ag-t">Financeiro</span><span class="ag-s">Registo semanal · projecção</span></td>
+    </tr>
+    <tr>
+      <td class="hora-td">15h30–17h</td>
+      <td class="sl-ig"><span class="ag-t">Instagram</span><span class="ag-s">Publicar + responder 90 min</span></td>
+      <td class="sl-ig"><span class="ag-t">Instagram</span><span class="ag-s">Publicar + responder 90 min</span></td>
+      <td class="sl-ig"><span class="ag-t">Instagram</span><span class="ag-s">Publicar + responder 90 min</span></td>
+      <td class="sl-bday"><span class="ag-t">—</span></td>
+      <td class="sl-ig"><span class="ag-t">Instagram</span><span class="ag-s">Publicar + responder 90 min</span></td>
+    </tr>
+    <tr>
+      <td class="hora-td">17h</td>
+      <td class="sl-gael"><span class="ag-t">🟢 GAEL</span><span class="ag-s">Encerrar · computador fecha</span></td>
+      <td class="sl-gael"><span class="ag-t">🟢 GAEL</span><span class="ag-s">Encerrar · computador fecha</span></td>
+      <td class="sl-gael"><span class="ag-t">🟢 GAEL</span><span class="ag-s">Jiu-jitsu 18h30</span></td>
+      <td class="sl-bday"><span class="ag-t">🎂 Noite livre</span><span class="ag-s">Ponto final</span></td>
+      <td class="sl-gael"><span class="ag-t">🟢 GAEL</span><span class="ag-s">Jiu-jitsu 18h30 · fim de sem.</span></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="sec-title">Legenda</div>
+  <div class="card" style="padding:10px 14px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11px">
+      <div style="display:flex;align-items:center;gap:6px"><div style="width:12px;height:12px;border-radius:2px;background:#EFF9F5;border:1px solid #9FE1CB"></div>Vida / corpo</div>
+      <div style="display:flex;align-items:center;gap:6px"><div style="width:12px;height:12px;border-radius:2px;background:#FEF5F1;border:1px solid #F0997B"></div>Captação comercial</div>
+      <div style="display:flex;align-items:center;gap:6px"><div style="width:12px;height:12px;border-radius:2px;background:#F5F3FE;border:1px solid #AFA9EC"></div>Técnico BIGWave</div>
+      <div style="display:flex;align-items:center;gap:6px"><div style="width:12px;height:12px;border-radius:2px;background:#FDF4F7;border:1px solid #ED93B1"></div>Instagram</div>
+      <div style="display:flex;align-items:center;gap:6px"><div style="width:12px;height:12px;border-radius:2px;background:#F4F3FE;border:1px solid #CECBF6"></div>Advocacia</div>
+      <div style="display:flex;align-items:center;gap=6px"><div style="width:12px;height:12px;border-radius:2px;background:#EAF3DE;border:1px solid #C0DD97"></div>Gael / família</div>
+    </div>
+  </div>
+  <div class="sec-title">Sprint final — 28 a 30 Abril</div>
+  <div class="card">
+    <div class="task"><label><input type="checkbox" onchange="s()">
+      <div class="txt"><div class="main">Seg 28 — abordagens + reuniões</div><div class="sub">Urgência: "vagas Primeira Onda a esgotar"</div></div>
+    </label></div>
+    <div class="task"><label><input type="checkbox" onchange="s()">
+      <div class="txt"><div class="main">Ter 29 — follow-up todas as propostas</div><div class="sub">"Último dia com preço fundador"</div></div>
+    </label></div>
+    <div class="task"><label><input type="checkbox" onchange="s()">
+      <div class="txt"><div class="main">Qua 30 — fechar + balanço do mês</div><div class="sub">Celebrar o que foi feito ✅</div></div>
+    </label></div>
+  </div>
+</div>
+
+<!-- GRÁFICOS -->
+<div id="graficos" class="section">
+  <div class="banner" style="background:var(--gray);color:#fff">
+    <div style="font-size:15px;font-weight:700">Evolução e Ritmo</div>
+    <div style="font-size:11px;opacity:.8;margin-top:2px">Actualiza os dados no Dashboard · os gráficos reflectem aqui</div>
+  </div>
+  <div class="sec-title">Metas de Abril — actual vs meta</div>
+  <div class="card"><div class="chart-wrap"><canvas id="ch-metas"></canvas></div></div>
+  <div class="sec-title">Projecção financeira — 12 meses</div>
+  <div class="card"><div class="chart-wrap" style="height:220px"><canvas id="ch-proj"></canvas></div></div>
+  <div class="sec-title">Hábitos — cumprimento semanal</div>
+  <div class="card"><div class="chart-wrap"><canvas id="ch-hab"></canvas></div></div>
+  <div class="sec-title">Funil de conversão</div>
+  <div class="card"><div class="chart-wrap"><canvas id="ch-funil"></canvas></div></div>
+</div>
+
+<!-- PIPELINE -->
+<div id="pipeline" class="section">
+  <div class="banner" style="background:var(--coral);color:#fff">
+    <div style="font-size:15px;font-weight:700">Pipeline de Leads</div>
+    <div style="font-size:11px;opacity:.85;margin-top:2px">80% dos fechos acontecem após o 3º contacto</div>
+  </div>
+  <div class="sec-title">🔴 Quentes — acção imediata</div>
+  <div class="lead-item lead-q"><div class="ln">El Toro</div><div class="ls">Restauração · Reunião realizada · Inglês</div><div class="la" style="color:var(--teal)">→ Enviar proposta HOJE · 599€ + 89€/mês</div></div>
+  <div class="lead-item lead-q"><div class="ln">Taverna 8 Ó 80</div><div class="ls">Restauração · Retorno após Telecof</div><div class="la" style="color:var(--teal)">→ Reunião 22/Abr · Proposta já pronta</div></div>
+  <div class="lead-item lead-n"><div class="ln">Grupo empreendedoras WhatsApp</div><div class="ls">Venda remota · Stripe activo · zero CAC</div><div class="la" style="color:var(--coral)">→ Activar HOJE com mensagem pronta</div></div>
+  <div class="sec-title">🟡 Em conversa activa</div>
+  <div id="ativos-div">
+    <div class="lead-item lead-m"><div class="ln">Lead activo 3</div><div class="ls">Em conversa</div><div class="la" style="color:var(--amber)">→ Follow-up esta semana</div></div>
+    <div class="lead-item lead-m"><div class="ln">Lead activo 4</div><div class="ls">Em conversa</div><div class="la" style="color:var(--amber)">→ Follow-up esta semana</div></div>
+    <div class="lead-item lead-m"><div class="ln">Lead activo 5</div><div class="ls">Em conversa</div><div class="la" style="color:var(--amber)">→ Follow-up esta semana</div></div>
+  </div>
+  <div class="sec-title">🟠 Mornos — reactivar</div>
+  <div id="mornos-div"></div>
+  <div class="sec-title">Adicionar lead</div>
+  <div class="card">
+    <div style="display:grid;gap:8px">
+      <input type="text" id="nl-n" placeholder="Nome do negócio">
+      <input type="text" id="nl-s" placeholder="Sector · ex: Restauração">
+      <input type="text" id="nl-a" placeholder="Próxima acção">
+      <button class="btn btn-coral" onclick="addLead()">Adicionar ao pipeline ↗</button>
+    </div>
+  </div>
+  <div class="sec-title">Funil — matemática dos 10 dias</div>
+  <div class="card" style="padding:12px">
+    <div class="funil-step" style="background:var(--purple-l)"><div class="funil-num" style="color:var(--purple)">50</div><div class="funil-info"><div class="ft" style="color:var(--purple)">Abordagens totais</div><div class="fs" style="color:var(--purple)">5/dia · 10 dias úteis</div></div></div>
+    <div class="funil-arr">↓</div>
+    <div class="funil-step" style="background:var(--amber-l)"><div class="funil-num" style="color:var(--amber)">25</div><div class="funil-info"><div class="ft" style="color:var(--amber)">Respostas</div><div class="fs" style="color:var(--amber)">50% respondem</div></div></div>
+    <div class="funil-arr">↓</div>
+    <div class="funil-step" style="background:var(--coral-l)"><div class="funil-num" style="color:var(--coral)">12</div><div class="funil-info"><div class="ft" style="color:var(--coral)">Reuniões</div><div class="fs" style="color:var(--coral)">Com relatório gratuito</div></div></div>
+    <div class="funil-arr">↓</div>
+    <div class="funil-step" style="background:var(--teal-l)"><div class="funil-num" style="color:var(--teal)">7</div><div class="funil-info"><div class="ft" style="color:var(--teal)">Propostas</div><div class="fs" style="color:var(--teal)">60% das reuniões</div></div></div>
+    <div class="funil-arr">↓</div>
+    <div class="funil-step" style="background:var(--green-l)"><div class="funil-num" style="color:var(--green)">5</div><div class="funil-info"><div class="ft" style="color:var(--green)">Contratos 🎯</div><div class="fs" style="color:var(--green)">Meta Abril 2026</div></div></div>
+  </div>
+</div>
+
+<!-- VIDA -->
+<div id="vida" class="section">
+  <div class="banner" style="background:var(--pink);color:#fff">
+    <div style="font-size:15px;font-weight:700">Áreas de Vida · 21–25 Abr</div>
+    <div style="font-size:11px;opacity:.85;margin-top:2px">Qui 24 = 37 anos 🎂 · A vida não é o que sobra do trabalho</div>
+  </div>
+  <div class="sec-title">Hábitos da semana</div>
+  <div class="card" style="padding:10px;overflow-x:auto">
+    <table class="hab-table" style="min-width:300px">
+      <thead><tr><th>Hábito</th><th>Seg</th><th>Ter</th><th>Qua</th><th>Qui🎂</th><th>Sex</th></tr></thead>
+      <tbody id="hab-body"></tbody>
+    </table>
+  </div>
+  <div class="sec-title">Reflexão semanal — preencher na sexta</div>
+  <div class="card">
+    <div style="display:grid;gap:12px">
+      <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">O que fiz que me orgulho?</label><textarea rows="2" id="r1" placeholder="Escreve aqui..."></textarea></div>
+      <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">O que aprendi? (conta como 3 tarefas)</label><textarea rows="2" id="r2" placeholder="Escreve aqui..."></textarea></div>
+      <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">Como me senti? (1–10)</label><input type="number" id="r3" min="1" max="10" placeholder="7"></div>
+      <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">Uma coisa que mudo na semana seguinte</label><textarea rows="2" id="r4" placeholder="Escreve aqui..."></textarea></div>
+      <button class="btn btn-pink" onclick="salvarRef()">Guardar reflexão</button>
+      <div id="ref-ok" style="display:none;text-align:center;color:var(--teal);font-size:12px">✅ Guardado</div>
+    </div>
+  </div>
+</div>
+
+<!-- ADV -->
+<div id="adv" class="section">
+  <div class="banner" style="background:var(--purple);color:#fff">
+    <div style="font-size:15px;font-weight:700">Advocacia — Encerramento</div>
+    <div style="font-size:11px;opacity:.85;margin-top:2px">Máx 1h/dia · 1 tarefa · alarme físico</div>
+  </div>
+  <div class="banner" style="background:var(--red-l);border:1.5px solid var(--red)">
+    <div style="font-size:12px;font-weight:700;color:var(--red)">⚠️ TRF-1 — Sessão 06/Mai às 09h · 16 dias</div>
+    <div style="font-size:11px;color:var(--red);margin-top:3px">Processo 0050204 · Teams · Enviar pedido 6tur@trf1.jus.br com 24h antecedência</div>
+  </div>
+  <div class="sec-title">Grupo 1 — Dinheiro imediato</div>
+  <div class="card">
+    <div class="task"><label><input type="checkbox" onchange="s()"><div class="txt"><div class="main">Divino Quintiliano — intimação 13/Mar</div><div class="sub">HOJE · verificar nos autos digitais</div></div></label><span class="tag tg-red">HOJE</span></div>
+    <div class="task"><label><input type="checkbox" onchange="s()"><div class="txt"><div class="main">Divino Antonio Barbosa — cumpr. sentença</div><div class="sub">+1 ano parado · 1 acto = honorários de êxito</div></div></label><span class="tag tg-red">Urgente</span></div>
+    <div class="task"><label><input type="checkbox" onchange="s()"><div class="txt"><div class="main">Iron Benedito de Freitas — execução URV</div><div class="sub">Nunca executada · prioridade máxima</div></div></label><span class="tag tg-red">Urgente</span></div>
+    <div class="task"><label><input type="checkbox" onchange="s()"><div class="txt"><div class="main">Doralice — manifestar sobre depósito</div><div class="sub">Tarefa jan não executada · verificar prazo</div></div></label><span class="tag tg-red">Urgente</span></div>
+    <div class="task"><label><input type="checkbox" onchange="s()"><div class="txt"><div class="main">Liliana — assinatura 25/Abril</div><div class="sub">Compromisso marcado · preparar documentos</div></div></label><span class="tag tg-teal">25/Abr</span></div>
+    <div class="task"><label><input type="checkbox" onchange="s()"><div class="txt"><div class="main">Luzeni — próximos passos pós-reunião</div><div class="sub">Definir acção após reunião Vara 1 NX</div></div></label><span class="tag tg-amber">Seg</span></div>
+    <div class="task"><label><input type="checkbox" onchange="s()"><div class="txt"><div class="main">TRF-1 — preparar processo 0050204</div><div class="sub">Enviar pedido sustentação oral até 05/Mai</div></div></label><span class="tag tg-purple">Até 05/Mai</span></div>
+    <div class="task"><label><input type="checkbox" onchange="s()"><div class="txt"><div class="main">Jose Carlos de Souza — protocolar execução</div><div class="sub">Nunca protocolada</div></div></label><span class="tag tg-coral">Esta sem.</span></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+function go(id,btn){
+  document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='graficos') setTimeout(charts,100);
+}
+
+// hábitos
+const HD=[
+  {n:"🧘 Alongamento 6h30",d:[1,1,1,1,1]},
+  {n:"🚴 Bike 20 min",d:[1,0,1,0,1]},
+  {n:"🏖 Caminhada na praia",d:[1,1,1,1,1]},
+  {n:"✏️ Desenho",d:[1,1,1,1,1]},
+  {n:"🇬🇧 Inglês 15 min",d:[1,1,1,1,1]},
+  {n:"👦 Tempo Gael",d:[1,1,1,1,1]},
+  {n:"😴 Encerrar 17h",d:[1,1,1,1,1]},
+  {n:"🍽 Almoço sem ecrã",d:[1,1,1,1,1]},
+];
+const hbody=document.getElementById('hab-body');
+HD.forEach((h,hi)=>{
+  const tr=document.createElement('tr');
+  let html=`<td>${h.n}</td>`;
+  h.d.forEach((ok,di)=>{
+    html+=ok?`<td><input type="checkbox" id="hb-${hi}-${di}" onchange="s();calcHab()"></td>`:`<td style="color:#ccc">—</td>`;
+  });
+  tr.innerHTML=html; hbody.appendChild(tr);
+});
+
+// mornos
+['Mormo 1','Mormo 2','Mormo 3','Mormo 4','Mormo 5','Mormo 6'].forEach(m=>{
+  const el=document.createElement('div');
+  el.className='lead-item lead-f';
+  el.innerHTML=`<div class="ln">${m}</div><div class="ls">Sem resposta</div><div class="la" style="color:var(--amber)">→ "Olá, passando para saber se recebeu..."</div>`;
+  document.getElementById('mornos-div').appendChild(el);
+});
+
+function addLead(){
+  const n=document.getElementById('nl-n').value.trim();
+  const sec=document.getElementById('nl-s').value.trim();
+  const a=document.getElementById('nl-a').value.trim();
+  if(!n) return;
+  const el=document.createElement('div');
+  el.className='lead-item lead-m';
+  el.innerHTML=`<div class="ln">${n}</div><div class="ls">${sec||'—'}</div><div class="la" style="color:var(--teal)">→ ${a||'A definir'}</div>`;
+  document.getElementById('ativos-div').prepend(el);
+  ['nl-n','nl-s','nl-a'].forEach(id=>document.getElementById(id).value='');
+}
+
+function actualizar(){
+  const mrr=+document.getElementById('in-mrr').value||0;
+  const c=+document.getElementById('in-c').value||0;
+  const a=+document.getElementById('in-a').value||0;
+  upBar('mrr',mrr,267,'€','var(--teal)');
+  upBar('c',c,5,'','var(--coral)');
+  upBar('a',a,50,'','var(--purple)');
+  ls('bw-mrr',mrr); ls('bw-c',c); ls('bw-a',a);
+}
+
+function upBar(id,v,max,unit,col){
+  document.getElementById('bar-'+id).style.width=Math.min(v/max*100,100)+'%';
+  document.getElementById('bar-'+id).style.background=col;
+  const ok=v>=max;
+  document.getElementById('lbl-'+id).textContent=v+unit+' / '+max+unit;
+  document.getElementById('lbl-'+id).style.color=ok?'var(--teal)':'var(--red)';
+}
+
+function calcHab(){
+  let done=0,total=0;
+  HD.forEach((h,hi)=>h.d.forEach((ok,di)=>{
+    if(!ok) return; total++;
+    const el=document.getElementById(`hb-${hi}-${di}`);
+    if(el&&el.checked) done++;
+  }));
+  document.getElementById('bar-h').style.width=Math.min(done/total*100,100)+'%';
+  document.getElementById('lbl-h').textContent=done+' / '+total;
+  ls('bw-hd',done); ls('bw-ht',total);
+}
+
+function salvarRef(){
+  s();
+  const ok=document.getElementById('ref-ok');
+  ok.style.display='block';
+  setTimeout(()=>ok.style.display='none',2000);
+}
+
+function ls(k,v){localStorage.setItem(k,v)}
+function gl(k,def=0){return localStorage.getItem(k)||def}
+
+function s(){
+  const cbs=document.querySelectorAll('input[type=checkbox]');
+  localStorage.setItem('bw-cbs',JSON.stringify([...cbs].map(c=>c.checked)));
+  ['r1','r2','r3','r4'].forEach(id=>{const el=document.getElementById(id);if(el)ls('bw-'+id,el.value)});
+}
+
+function load(){
+  const saved=localStorage.getItem('bw-cbs');
+  if(saved){const e=JSON.parse(saved);document.querySelectorAll('input[type=checkbox]').forEach((c,i)=>{if(e[i]!==undefined)c.checked=e[i]});}
+  ['r1','r2','r3','r4'].forEach(id=>{const v=gl('bw-'+id,'');const el=document.getElementById(id);if(v&&el)el.value=v});
+  const mrr=+gl('bw-mrr');const c=+gl('bw-c');const a=+gl('bw-a');
+  document.getElementById('in-mrr').value=mrr||'';
+  document.getElementById('in-c').value=c||'';
+  document.getElementById('in-a').value=a||'';
+  if(mrr||c||a) actualizar();
+  calcHab();
+}
+
+// GRÁFICOS
+let chM,chP,chH,chF;
+function charts(){
+  const mrr=+gl('bw-mrr');const c=+gl('bw-c');const a=+gl('bw-a');
+  const hd=+gl('bw-hd');const ht=+gl('bw-ht',40);
+  const def={responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10,padding:8}}}};
+
+  if(chM) chM.destroy();
+  chM=new Chart(document.getElementById('ch-metas'),{type:'bar',
+    data:{labels:['MRR (€)','Contratos','Abordagens','Hábitos (%)'],
+      datasets:[
+        {label:'Actual',data:[mrr,c,a,ht>0?Math.round(hd/ht*100):0],
+         backgroundColor:['rgba(29,158,117,.8)','rgba(216,90,48,.8)','rgba(83,74,183,.8)','rgba(212,83,126,.8)'],borderRadius:6},
+        {label:'Meta',data:[267,5,50,100],
+         backgroundColor:['rgba(29,158,117,.2)','rgba(216,90,48,.2)','rgba(83,74,183,.2)','rgba(212,83,126,.2)'],borderRadius:6},
+      ]},
+    options:{...def,scales:{y:{beginAtZero:true,ticks:{font:{size:10}}},x:{ticks:{font:{size:11}}}}}});
+
+  if(chP) chP.destroy();
+  chP=new Chart(document.getElementById('ch-proj'),{type:'line',
+    data:{labels:['Agora','Mai','Jun','Jul','Set','Dez','Abr\'27'],
+      datasets:[
+        {label:'MRR (€)',data:[mrr||0,267,445,712,1500,2000,2500],
+         borderColor:'rgba(29,158,117,1)',backgroundColor:'rgba(29,158,117,.1)',tension:.4,fill:true,pointRadius:4},
+        {label:'Total/mês (€)',data:[mrr||0,2000,2500,3000,5000,7000,10000],
+         borderColor:'rgba(83,74,183,1)',backgroundColor:'transparent',tension:.4,borderDash:[4,3],pointRadius:4},
+        {label:'Custo vida',data:[1500,1500,1500,1500,1500,1500,1500],
+         borderColor:'rgba(216,90,48,.5)',backgroundColor:'transparent',borderDash:[6,4],pointRadius:0},
+      ]},
+    options:{...def,scales:{y:{beginAtZero:true,ticks:{font:{size:10}}},x:{ticks:{font:{size:10}}}}}});
+
+  if(chH) chH.destroy();
+  const doneH=HD.map((h,hi)=>{
+    let d=0,t=0;
+    h.d.forEach((ok,di)=>{if(!ok)return;t++;const el=document.getElementById(`hb-${hi}-${di}`);if(el&&el.checked)d++;});
+    return t>0?Math.round(d/t*100):0;
+  });
+  chH=new Chart(document.getElementById('ch-hab'),{type:'bar',
+    data:{labels:HD.map(h=>h.n.substring(0,15)),
+      datasets:[{label:'% cumprido',data:doneH,
+        backgroundColor:doneH.map(v=>v>=80?'rgba(29,158,117,.8)':v>=40?'rgba(186,117,23,.8)':'rgba(162,45,45,.8)'),
+        borderRadius:5}]},
+    options:{...def,indexAxis:'y',
+      scales:{x:{max:100,ticks:{callback:v=>v+'%',font:{size:10}}},y:{ticks:{font:{size:10}}}}}});
+
+  if(chF) chF.destroy();
+  chF=new Chart(document.getElementById('ch-funil'),{type:'bar',
+    data:{labels:['Abordagens','Respostas','Reuniões','Propostas','Contratos'],
+      datasets:[
+        {label:'Meta',data:[50,25,12,7,5],backgroundColor:'rgba(83,74,183,.15)',borderRadius:5},
+        {label:'Actual',data:[a,0,0,0,c],
+         backgroundColor:['rgba(83,74,183,.8)','rgba(186,117,23,.8)','rgba(216,90,48,.8)','rgba(29,158,117,.7)','rgba(59,109,17,.8)'],borderRadius:5},
+      ]},
+    options:{...def,scales:{y:{beginAtZero:true,ticks:{font:{size:10}}},x:{ticks:{font:{size:10}}}}}});
+}
+
+window.onload=()=>{load();setTimeout(charts,300)};
+</script>
+</body>
+</html>
